@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_macro_alder_prevalens",
+  "source_file": "Resultatberäkning 04_22_Nat.sas",
+  "source_blob_sha": "2d8ed75036cd69264116e67c636f9422c2ae199d",
+  "source_commit": "4e46e8bca334bd4e5b71bdb27e79d1c1383d8246",
+  "notes": "%alder macro (weighted prevalence + CI via PROC SUMMARY with multilabel KONFMT) run on a 40-row mock NAT dataset; the external %include and kommungrupp merge are replaced by inline mock data."
+}
