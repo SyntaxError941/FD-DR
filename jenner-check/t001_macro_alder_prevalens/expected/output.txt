@@ -1,0 +1,22 @@
+                                                   The Jenner System               12:21 Sunday, November 29, 2026     1
+
+   Obs   argang   kon        godhals    n   var                              PREVALENS      KI       LCL       UCL
+
+    1     2022    Samtliga   0.72358   20   total_16_84godhals                 72.358    19.6006    52.757    91.958
+    2     2022    Män        0.48485   10   total_16_84godhals                 48.485    30.9761    17.509    79.461
+    3     2022    Kvinnor    1.00000   10   total_16_84godhals                100.000     0.0000   100.000   100.000
+    4     2021    Samtliga   0.72358   20   total_16_84godhals                 72.358    19.6006    52.757    91.958
+    5     2021    Män        0.48485   10   total_16_84godhals                 48.485    30.9761    17.509    79.461
+    6     2021    Kvinnor    1.00000   10   total_16_84godhals                100.000     0.0000   100.000   100.000
+
+                                                   The Jenner System               12:21 Sunday, November 29, 2026     2
+
+      Obs    argang    kon         godhals    n    var                               PREVALENS    KI    LCL    UCL
+
+       1      2022     Samtliga       1       5    ar_16_29godhals                      100        0    100    100
+       2      2022     Män            1       2    ar_16_29godhals                      100        0    100    100
+       3      2022     Kvinnor        1       3    ar_16_29godhals                      100        0    100    100
+       4      2021     Samtliga       1       5    ar_16_29godhals                      100        0    100    100
+       5      2021     Män            1       2    ar_16_29godhals                      100        0    100    100
+       6      2021     Kvinnor        1       3    ar_16_29godhals                      100        0    100    100
+

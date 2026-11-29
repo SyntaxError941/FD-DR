@@ -1,0 +1,211 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Adapted from "Resultatberäkning 04_22_Nat.sas": proc format, the Gotland weight step,
+5             and the %alder prevalence/confidence-interval macro, unchanged, run on a small mock
+6             dataset (the real NAT data and the %include'd dikotomisering script are external). */
+7
+8          data nat;
+9            call streaminit(7);
+10           do argang = 2021, 2022;
+11             do i = 1 to 20;
+12               kon = 1 + mod(i, 2);
+13               alder = 16 + mod(i*7, 60);
+14               ald4 = 1 + (alder >= 30) + (alder >= 45) + (alder >= 65);
+15               kalvikt = round(0.6 + mod(i*3, 7)/5, 0.01);
+16               kalvikt_got = round(kalvikt * 1.1, 0.01);
+17               godhals = (mod(i*5, 4) ne 0);
+18               output;
+19             end;
+20           end;
+21           drop i;
+22         run;
+NOTE: DATA WORK.NAT
+
+
+NOTE: The data set WORK.NAT has 40 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+23
+24         proc format;
+25           value KonFmt (multilabel)
+26           1='Män'
+27           2='Kvinnor'
+28           1-2='Samtliga';
+29         run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: FORMAT KonFmt defined (3 ranges).
+30
+31         options missing=' ';
+NOTE: Option MISSING changed to  .
+32
+33         data nat1 ;
+34         set nat;
+35           if argang ge 2022 then kalviktg=kalvikt_got;
+36           if argang = 2021 then kalviktg=kalvikt;
+37           if (argang ge 2009 and argang lt 2021) then kalviktg=kalvikt_got;
+38           if argang lt 2009 then kalviktg=kalvikt;
+39         run;
+NOTE: DATA WORK.NAT1
+
+
+NOTE: There were 40 observations read from the data set WORK.NAT.
+NOTE: The data set WORK.NAT1 has 40 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+40
+41         data nat2;
+42           set nat1;
+43         run;
+NOTE: DATA WORK.NAT2
+
+
+NOTE: There were 40 observations read from the data set WORK.NAT1.
+NOTE: The data set WORK.NAT2 has 40 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+44
+45         %macro nat(var =);
+46
+47           %macro alder (villkor=, namn=) ;
+48
+49         	data a;
+50             set nat2 (keep = kon kalvikt kalvikt argang alder ald4 &VAR.);
+51               where  kalvikt ne . &VILLKOR   ;
+52             run;
+53
+54             proc summary data=a nway;
+55               class argang;
+56               class kon  / mlf;
+57
+58               format kon konfmt.;
+59               weight kalvikt;
+60               output out=a1(drop=_type_ _freq_  ) mean(&VAR)=&VAR  n(&VAR)=n ;
+61             run;
+62             data &NAMN;
+63               set a1 ;
+64         	  format var $30.;
+65         	  length var $30.;
+66               PREVALENS=(&VAR*100);
+67
+68               KI=1.96*SQRT((PREVALENS*(100-PREVALENS))/n);
+69               LCL=(PREVALENS-KI);
+70         	  if . < LCL < 0 then LCL = 0;
+71               UCL=(PREVALENS+KI);
+72               var="&NAMN.&VAR.";
+73             run;
+74
+75             proc sort data=&NAMN; by descending argang;  run;
+76
+77         	%put variabel=&VAR.;
+78
+79           %Mend alder;
+80
+81           %alder(VILLKOR=and 16 <= alder < 85, NAMN=total_16_84 );
+82           %alder(VILLKOR=and ald4=1, NAMN=ar_16_29);
+83           %alder(VILLKOR=and ald4=2, NAMN=ar_30_44);
+84
+85           proc print data=total_16_84; run;
+86           proc print data=ar_16_29; run;
+87
+88         %Mend nat;
+89
+90         %nat(var = godhals);
+NOTE: DATA WORK.A
+
+
+NOTE: There were 40 observations read from the data set WORK.NAT2.
+      WHERE (kalvikt not = .) and (16<=alder) and (alder<85);
+NOTE: The data set WORK.A has 40 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SUMMARY
+NOTE: Output dataset WORK.A1 has 6 observations and 4 variables.
+NOTE: PROC SUMMARY statement used.
+NOTE: DATA WORK.TOTAL_16_84
+
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 6 observations read from the data set WORK.A1.
+NOTE: The data set WORK.TOTAL_16_84 has 6 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.TOTAL_16_84
+
+NOTE: There were 6 observations read from the data set WORK.TOTAL_16_84.
+NOTE: The data set WORK.TOTAL_16_84 has 6 observations and 9 variables.
+NOTE: PROC SORT statement used.
+variabel=godhals
+NOTE: DATA WORK.A
+
+
+NOTE: There were 10 observations read from the data set WORK.NAT2.
+      WHERE (kalvikt not = .) and (ald4=1);
+NOTE: The data set WORK.A has 10 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SUMMARY
+NOTE: Output dataset WORK.A1 has 6 observations and 4 variables.
+NOTE: PROC SUMMARY statement used.
+NOTE: DATA WORK.AR_16_29
+
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 6 observations read from the data set WORK.A1.
+NOTE: The data set WORK.AR_16_29 has 6 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.AR_16_29
+
+NOTE: There were 6 observations read from the data set WORK.AR_16_29.
+NOTE: The data set WORK.AR_16_29 has 6 observations and 9 variables.
+NOTE: PROC SORT statement used.
+variabel=godhals
+NOTE: DATA WORK.A
+
+
+NOTE: There were 12 observations read from the data set WORK.NAT2.
+      WHERE (kalvikt not = .) and (ald4=2);
+NOTE: The data set WORK.A has 12 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SUMMARY
+NOTE: Output dataset WORK.A1 has 6 observations and 4 variables.
+NOTE: PROC SUMMARY statement used.
+NOTE: DATA WORK.AR_30_44
+
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 6 observations read from the data set WORK.A1.
+NOTE: The data set WORK.AR_30_44 has 6 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=WORK.AR_30_44
+
+NOTE: There were 6 observations read from the data set WORK.AR_30_44.
+NOTE: The data set WORK.AR_30_44 has 6 observations and 9 variables.
+NOTE: PROC SORT statement used.
+variabel=godhals
+NOTE: PROC PRINT data=WORK.TOTAL_16_84
+
+NOTE: PROC PRINT completed: 6 observations printed, 9 variables
+NOTE: PROC PRINT data=WORK.AR_16_29
+
+NOTE: PROC PRINT completed: 6 observations printed, 9 variables
